@@ -75,6 +75,24 @@ export function reminderMail(input: { to: string[]; orgName: string; title: stri
   return { to: input.to, subject, text, html, template: "reminder" };
 }
 
+/** Internal notification to support@ when a customer asks for a town we don't cover. */
+export function townRequestMail(input: { id: number; company: string | null; email: string | null; trade: string | null; otherTowns: string; towns: string[]; source: string }): Mail {
+  const subject = `Town request #${input.id}: ${input.company ?? input.email ?? "a customer"} asked for ${input.otherTowns.slice(0, 80)}`;
+  const lines = [
+    `Company: ${input.company ?? "—"}`,
+    `Email: ${input.email ?? "—"}`,
+    `Trade: ${input.trade ?? "—"}`,
+    `Asked for: ${input.otherTowns}`,
+    `Also tracks: ${input.towns.length ? input.towns.join(", ") : "—"}`,
+    `From: ${input.source}`,
+    "",
+    `All requests: ${APP_URL}/admin/town-requests`,
+  ];
+  const text = lines.join("\n");
+  const html = layout(subject, `<ul>${lines.filter(Boolean).map((l) => `<li>${esc(l)}</li>`).join("")}</ul>`);
+  return { to: [SUPPORT_EMAIL], subject, text, html, template: "town-request" };
+}
+
 export function inviteMail(input: { to: string; orgName: string; inviterName: string; token: string; role: string }): Mail {
   const url = `${APP_URL}/invite/${input.token}`;
   const subject = `${input.inviterName} invited you to ${input.orgName} on ${BRAND}`;

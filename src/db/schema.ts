@@ -277,6 +277,27 @@ export const emailOutbox = pgTable("email_outbox", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/**
+ * "Don't see your town?" requests from sign-up and the Add towns page: which
+ * municipalities customers work in that we don't cover yet. Drives what to add next.
+ */
+export const townRequests = pgTable("town_requests", {
+  id: serial("id").primaryKey(),
+  orgId: integer("org_id").references(() => organizations.id, { onDelete: "set null" }),
+  userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),
+  company: text("company"),
+  email: text("email"),
+  phone: text("phone"),
+  trade: text("trade"),
+  /** Slugs of covered jurisdictions picked in the same form, for context. */
+  towns: jsonb("towns").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+  /** Free text: the towns we don't cover. */
+  otherTowns: text("other_towns").notNull(),
+  /** onboarding | add-towns */
+  source: text("source").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 /** Stripe events we've processed (idempotency). */
 export const stripeEvents = pgTable("stripe_events", {
   id: text("id").primaryKey(),
@@ -293,4 +314,5 @@ export type Registration = typeof registrations.$inferSelect;
 export type Document = typeof documents.$inferSelect;
 export type Reminder = typeof reminders.$inferSelect;
 export type RuleReport = typeof ruleReports.$inferSelect;
+export type TownRequest = typeof townRequests.$inferSelect;
 export type AuditEvent = typeof auditEvents.$inferSelect;

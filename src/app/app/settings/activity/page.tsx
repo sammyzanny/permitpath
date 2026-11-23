@@ -26,6 +26,7 @@ const LABELS: Record<string, string> = {
   "billing.payment_failed": "payment failed (Stripe)",
   "billing.dev_plan_set": "set plan (dev)",
   "reminders.manual_run": "ran reminder check",
+  "town.requested": "asked for a new town",
   "rule_report.create": "reported a rule problem",
 };
 

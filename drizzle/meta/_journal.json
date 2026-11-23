@@ -8,6 +8,13 @@
       "when": 1790379307664,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794463362457,
+      "tag": "0001_brave_human_robot",
+      "breakpoints": true
     }
   ]
 }

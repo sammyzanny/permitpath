@@ -7,6 +7,7 @@ const items = [
   { href: "/admin", label: "Overview", exact: true },
   { href: "/admin/jurisdictions", label: "Jurisdictions" },
   { href: "/admin/reports", label: "Rule reports" },
+  { href: "/admin/town-requests", label: "Town requests" },
   { href: "/admin/orgs", label: "Customers" },
   { href: "/admin/outbox", label: "Email outbox" },
 ];

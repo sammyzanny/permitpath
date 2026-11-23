@@ -9,7 +9,9 @@ import { requireOrg } from "../tenancy";
 import { audit } from "../audit";
 import { computeExpiry } from "../expiry";
 import { formError, optDate, optNum, optText, str, withError, withOk } from "../forms";
-import { countRegistrations, getJurisdictionById, getRegistrationForJurisdiction, ruleOf } from "../queries";
+import { countRegistrations, getJurisdictionById, getRegistrationForJurisdiction, jurisdictionsByIds, ruleOf } from "../queries";
+import { createTownRequest } from "../town-requests";
+import { sendMail, townRequestMail } from "../email";
 
 const { registrations, reminders } = schema;
 
@@ -57,7 +59,18 @@ export async function addRegistration(formData: FormData) {
 export async function addRegistrationsBulk(formData: FormData) {
   const ctx = await requireOrg("/app/towns");
   const ids = formData.getAll("townIds").map(Number).filter((n) => Number.isInteger(n) && n > 0);
+  const otherTowns = str(formData, "otherTowns").trim().slice(0, 1000);
   try {
+    if (otherTowns) {
+      const picked = ids.length ? await jurisdictionsByIds(ids) : [];
+      const req = await createTownRequest({ orgId: ctx.org.id, userId: ctx.user.id, company: ctx.org.name, email: ctx.user.email, phone: ctx.org.phone ?? null, trade: ctx.org.trade ?? null, towns: picked.map((j) => j.slug), otherTowns, source: "add-towns" });
+      await sendMail(townRequestMail({ id: req.id, company: ctx.org.name, email: ctx.user.email, trade: ctx.org.trade ?? null, otherTowns, towns: picked.map((j) => j.name), source: "add-towns" }));
+      await audit({ orgId: ctx.org.id, userId: ctx.user.id, action: "town.requested", meta: { otherTowns } });
+    }
+    if (!ids.length && otherTowns) {
+      revalidateAll();
+      redirect(withOk("/app/towns", "requested"));
+    }
     if (ctx.limits.readOnly) throw new Error("Your subscription is inactive. Choose a plan to add towns.");
     if (ctx.limits.maxTowns !== null) {
       const n = await countRegistrations(ctx.org.id);

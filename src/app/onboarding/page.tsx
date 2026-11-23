@@ -62,6 +62,13 @@ export default async function Onboarding(props: PageProps<"/onboarding">) {
           <Card title="2. Which towns do you pull permits in?">
             <p className="mb-4 text-sm text-slate-600">Pick every municipality you work in. You can add or remove towns any time. Each one gets its own checklist and renewal date.</p>
             <TownPicker towns={towns.map((t) => ({ id: t.id, name: t.name, county: t.county, feeGc: t.feeGc, expiryLabel: t.expiryLabel, confidence: t.confidence }))} />
+            <div className="mt-5">
+              <label className="label" htmlFor="otherTowns">
+                Towns you work in that aren&apos;t listed (optional)
+              </label>
+              <input id="otherTowns" name="otherTowns" className="input mt-1" placeholder="e.g. Lemont, Bourbonnais, Munster IN" maxLength={1000} />
+              <p className="mt-1 text-xs text-slate-500">We add municipalities by request; the ones named most go first.</p>
+            </div>
           </Card>
 
           <div className="flex items-center justify-end gap-3">

@@ -36,6 +36,7 @@ export default async function TownsPage(props: PageProps<"/app/towns">) {
         }
       />
       {sp.added ? <Notice>Towns added. Open each one to enter its issue date.</Notice> : null}
+      {sp.requested ? <Notice>Thanks — we logged the town you asked for and will let you know when it&apos;s added.</Notice> : null}
       {typeof sp.error === "string" ? <Notice tone="red">{sp.error}</Notice> : null}
 
       {sorted.length === 0 ? (

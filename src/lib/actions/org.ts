@@ -10,12 +10,13 @@ import { z } from "zod";
 import { getDb, schema } from "@/db";
 import { ORG_COOKIE, getOrgContext, listUserOrgs, requireOrg, requireRole, requireUser, slugify } from "../tenancy";
 import { env } from "../env";
-import { inviteMail, sendMail, welcomeMail } from "../email";
+import { inviteMail, sendMail, townRequestMail, welcomeMail } from "../email";
 import { audit } from "../audit";
 import { formError, optText, reqText, str, withError, withOk } from "../forms";
 import { countMembers } from "../queries";
 import { computeExpiry } from "../expiry";
 import { ruleOf, jurisdictionsByIds } from "../queries";
+import { createTownRequest } from "../town-requests";
 
 const { organizations, memberships, invitations, registrations } = schema;
 
@@ -66,7 +67,14 @@ export async function createOrganization(formData: FormData) {
       await db.insert(registrations).values(towns.map((j) => ({ orgId: org.id, jurisdictionId: j.id, status: "planned" }))).onConflictDoNothing();
     }
 
-    await audit({ orgId: org.id, userId: user.id, action: "org.create", meta: { towns: parsed.townIds.length } });
+    const otherTowns = str(formData, "otherTowns").trim().slice(0, 1000);
+    if (otherTowns) {
+      const picked = parsed.townIds.length ? await jurisdictionsByIds(parsed.townIds) : [];
+      const req = await createTownRequest({ orgId: org.id, userId: user.id, company: org.name, email: user.email, phone: parsed.phone ?? null, trade: parsed.trade ?? null, towns: picked.map((j) => j.slug), otherTowns, source: "onboarding" });
+      await sendMail(townRequestMail({ id: req.id, company: org.name, email: user.email, trade: parsed.trade ?? null, otherTowns, towns: picked.map((j) => j.name), source: "onboarding" }));
+    }
+
+    await audit({ orgId: org.id, userId: user.id, action: "org.create", meta: { towns: parsed.townIds.length, otherTowns: Boolean(otherTowns) } });
     await sendMail(welcomeMail({ to: user.email, name: user.name, orgName: org.name, trialDays: env.trialDays }));
   } catch (err) {
     unstable_rethrow(err);

@@ -38,6 +38,12 @@ export default async function AddTowns(props: PageProps<"/app/towns/add">) {
       <form action={addRegistrationsBulk}>
         <Card>
           <TownPicker towns={towns.map((t) => ({ id: t.id, name: t.name, county: t.county, feeGc: t.feeGc, expiryLabel: t.expiryLabel, confidence: t.confidence }))} disabledIds={have} max={remaining} />
+          <div className="mt-5">
+            <label className="label" htmlFor="otherTowns">
+              Don&apos;t see a town you work in? Name it and we&apos;ll add it.
+            </label>
+            <input id="otherTowns" name="otherTowns" className="input mt-1" placeholder="e.g. Lemont, Bourbonnais, Munster IN" maxLength={1000} />
+          </div>
         </Card>
         <div className="mt-4 flex items-center justify-end gap-3">
           <Link href="/app/towns" className="btn-secondary">
@@ -49,11 +55,10 @@ export default async function AddTowns(props: PageProps<"/app/towns/add">) {
         </div>
       </form>
       <p className="mt-6 text-xs text-slate-500">
-        Don&apos;t see a town?{" "}
         <Link href="/app/rules" className="underline">
           Browse all jurisdiction rules
-        </Link>{" "}
-        or email us — we add municipalities on request.
+        </Link>
+        . Towns you name above are logged as requests; the most-requested ones are added first.
       </p>
     </>
   );
