@@ -13,6 +13,9 @@ export default async function AddTowns(props: PageProps<"/app/towns/add">) {
   const [towns, regs] = await Promise.all([listJurisdictions(), listRegistrations(ctx.org.id)]);
   const have = regs.map((r) => r.jurisdiction.id);
   const remaining = ctx.limits.maxTowns === null ? null : Math.max(0, ctx.limits.maxTowns - have.length);
+  // At the plan limit or with an inactive plan the picker is locked, but naming a
+  // town we don't cover still works, so the button stays live as a request button.
+  const pickerLocked = ctx.limits.readOnly || remaining === 0;
 
   return (
     <>
@@ -49,8 +52,8 @@ export default async function AddTowns(props: PageProps<"/app/towns/add">) {
           <Link href="/app/towns" className="btn-secondary">
             Cancel
           </Link>
-          <button className="btn-primary" type="submit" disabled={ctx.limits.readOnly || remaining === 0}>
-            Add selected towns
+          <button className="btn-primary" type="submit">
+            {pickerLocked ? "Send town request" : "Add selected towns"}
           </button>
         </div>
       </form>

@@ -60,6 +60,7 @@ export async function addRegistrationsBulk(formData: FormData) {
   const ctx = await requireOrg("/app/towns");
   const ids = formData.getAll("townIds").map(Number).filter((n) => Number.isInteger(n) && n > 0);
   const otherTowns = str(formData, "otherTowns").trim().slice(0, 1000);
+  if (!ids.length && !otherTowns) redirect(withError("/app/towns/add", "Pick a town above, or name one we don't list yet."));
   try {
     if (otherTowns) {
       const picked = ids.length ? await jurisdictionsByIds(ids) : [];
